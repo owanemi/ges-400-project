@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Resume Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #f2ede6;
+            --panel: #e8e1d8;
+            --border: #cfc7bb;
+            --text: #2c2620;
+            --muted: #8a7f74;
+            --accent: #7c3b1e;
+            --accent-hover: #5e2c14;
+            --white: #fffefb;
+            --shadow: 0 8px 40px rgba(44, 38, 32, 0.13);
+            --ff-display: 'Poppins', sans-serif;
+            --ff-body: 'Poppins', sans-serif;
+            --ff-mono: 'Poppins', sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--ff-mono);
+            font-size: 13px;
+        }
+
+        /* ── LAYOUT ── */
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 24px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-family: var(--ff-display);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .logo span {
+            font-family: var(--ff-mono);
+            font-size: 0.7rem;
+            color: var(--muted);
+            margin-left: 8px;
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            font-family: var(--ff-mono);
+            font-size: 11px;
+            padding: 7px 14px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn:hover {
+            background: var(--panel);
+            color: var(--text);
+        }
+
+        .btn.active {
+            background: var(--text);
+            color: var(--white);
+            border-color: var(--text);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            color: var(--white);
+            border-color: var(--accent);
+        }
+
+        .btn.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .panels {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── FORM PANEL ── */
+        .form-panel {
+            width: 420px;
+            min-width: 420px;
+            overflow-y: auto;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            padding: 28px 28px 60px;
+        }
+
+        .section-label {
+            font-family: var(--ff-display);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            margin: 28px 0 16px;
+        }
+
+        .section-label:first-child {
+            margin-top: 0;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            padding: 6px 2px;
+            font-family: var(--ff-mono);
+            font-size: 12px;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s;
+            resize: none;
+        }
+
+        .field input:focus,
+        .field textarea:focus {
+            border-bottom-color: var(--text);
+        }
+
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: #bbb5ac;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--bg);
+            border-radius: 6px;
+            padding: 14px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .card .remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            font-size: 13px;
+            color: var(--muted);
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 5px;
+            transition: color 0.15s;
+        }
+
+        .card .remove-btn:hover {
+            color: #c0392b;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 9px;
+            border: 1px dashed var(--border);
+            border-radius: 4px;
+            background: transparent;
+            font-family: var(--ff-mono);
+            font-size: 11px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s;
+            margin-bottom: 6px;
+        }
+
+        .add-btn:hover {
+            border-color: var(--text);
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--text);
+            color: var(--white);
+            border: none;
+            border-radius: 4px;
+            font-family: var(--ff-mono);
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: background 0.15s;
+            letter-spacing: 0.05em;
+        }
+
+        .generate-btn:hover {
+            background: var(--accent);
+        }
+
+        /* ── PREVIEW PANEL ── */
+        .preview-panel {
+            flex: 1;
+            overflow-y: auto;
+            background: #ddd7ce;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 36px 24px;
+        }
+
+        .cv-wrap {
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .cv-paper {
+            background: var(--white);
+            width: 100%;
+            padding: 56px 60px;
+            box-shadow: var(--shadow);
+            font-family: var(--ff-body);
+            color: #1a1410;
+            min-height: 400px;
+        }
+
+        /* CV Typography */
+        .cv-name {
+            font-family: var(--ff-display);
+            font-size: 2.6rem;
+            font-weight: 900;
+            line-height: 1.05;
+            color: #1a1410;
+            letter-spacing: -0.5px;
+        }
+
+        .cv-title {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #8a7f74;
+            margin-top: 6px;
+            font-family: var(--ff-mono);
+        }
+
+        .cv-contacts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 12px;
+            font-family: var(--ff-mono);
+            font-size: 0.7rem;
+            color: #6b5f52;
+        }
+
+        .cv-header {
+            border-bottom: 2px solid #1a1410;
+            padding-bottom: 20px;
+            margin-bottom: 24px;
+        }
+
+        .cv-section {
+            margin-bottom: 24px;
+        }
+
+        .cv-section-title {
+            font-family: var(--ff-mono);
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: #a09080;
+            border-bottom: 1px solid #e8e1d8;
+            padding-bottom: 5px;
+            margin-bottom: 14px;
+            font-weight: 500;
+        }
+
+        .cv-summary {
+            font-size: 0.82rem;
+            line-height: 1.7;
+            color: #3a3028;
+        }
+
+        .cv-exp-item {
+            margin-bottom: 16px;
+        }
+
+        .cv-exp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .cv-exp-role {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1a1410;
+        }
+
+        .cv-exp-period {
+            font-family: var(--ff-mono);
+            font-size: 0.65rem;
+            color: #8a7f74;
+        }
+
+        .cv-exp-company {
+            font-size: 0.72rem;
+            color: #8a7f74;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+
+        .cv-exp-bullets {
+            list-style: none;
+            padding: 0;
+        }
+
+        .cv-exp-bullets li {
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: #3a3028;
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .cv-exp-bullets li::before {
+            content: '–';
+            position: absolute;
+            left: 0;
+            color: #a09080;
+        }
+
+        .cv-edu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 10px;
+        }
+
+        .cv-edu-degree {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #1a1410;
+        }
+
+        .cv-edu-school {
+            font-size: 0.7rem;
+            color: #8a7f74;
+            font-style: italic;
+        }
+
+        .cv-edu-year {
+            font-family: var(--ff-mono);
+            font-size: 0.65rem;
+            color: #8a7f74;
+        }
+
+        .cv-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .cv-skill-tag {
+            border: 1px solid #c8bfb0;
+            color: #5a4f44;
+            font-family: var(--ff-mono);
+            font-size: 0.65rem;
+            padding: 3px 10px;
+            border-radius: 100px;
+        }
+
+        .preview-hint {
+            font-size: 11px;
+            color: #9a9088;
+            text-align: center;
+            margin-top: 16px;
+            font-family: var(--ff-mono);
+        }
+
+        /* ── MOBILE ── */
+        @media (max-width: 768px) {
+            .form-panel {
+                width: 100%;
+                min-width: 0;
+                border-right: none;
+                display: none;
+            }
+
+            .form-panel.show {
+                display: block;
+            }
+
+            .preview-panel {
+                display: none;
+            }
+
+            .preview-panel.show {
+                display: flex;
+            }
+
+            .panels {
+                overflow: auto;
+            }
+        }
+
+        /* ── PRINT ── */
+        @media print {
+
+            header,
+            .form-panel,
+            .preview-hint {
+                display: none !important;
+            }
+
+            .app {
+                height: auto;
+            }
+
+            .panels {
+                display: block;
+            }
+
+            .preview-panel {
+                background: white;
+                padding: 0;
+                display: block !important;
+            }
+
+            .cv-wrap {
+                max-width: 100%;
+            }
+
+            .cv-paper {
+                box-shadow: none;
+                padding: 15mm;
+            }
+
+            body {
+                background: white;
+            }
+        }
+
+        /* scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo">Smart Resume Generator <span>/</span></div>
+            <div class="header-actions">
+                <button class="btn active" id="btn-edit" onclick="showPanel('form')">✎ Edit</button>
+                <button class="btn" id="btn-preview" onclick="showPanel('preview')">◻ Preview</button>
+                <button class="btn primary" onclick="downloadPdf()">↓ Download PDF</button>
+            </div>
+        </header>
+
+        <div class="panels">
+
+            <!-- FORM PANEL -->
+            <div class="form-panel show" id="form-panel">
+
+                <div class="section-label">Personal Info</div>
+
+                <div class="field">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" placeholder="Ayo Balogun" oninput="render()" />
+                </div>
+                <div class="field">
+                    <label>Job Title</label>
+                    <input type="text" id="jobTitle" placeholder="Software Engineer" oninput="render()" />
+                </div>
+                <div class="grid2">
+                    <div class="field">
+                        <label>Email</label>
+                        <input type="text" id="email" placeholder="ayo@email.com" oninput="render()" />
+                    </div>
+                    <div class="field">
+                        <label>Phone</label>
+                        <input type="text" id="phone" placeholder="+234 000 0000" oninput="render()" />
+                    </div>
+                </div>
+                <div class="grid2">
+                    <div class="field">
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="Port Harcourt, NG" oninput="render()" />
+                    </div>
+                    <div class="field">
+                        <label>Website / LinkedIn</label>
+                        <input type="text" id="website" placeholder="linkedin.com/in/..." oninput="render()" />
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Professional Summary</label>
+                    <textarea id="summary" rows="3" placeholder="2–3 sentences on your background and what you bring..."
+                        oninput="render()"></textarea>
+                </div>
+
+                <div class="section-label">Skills</div>
+                <div class="field">
+                    <label>Skills (comma separated)</label>
+                    <input type="text" id="skills" placeholder="TypeScript, Java, React, Hardhat..."
+                        oninput="render()" />
+                </div>
+
+                <div class="section-label">Experience</div>
+                <div id="exp-list"></div>
+                <button class="add-btn" onclick="addExp()">+ Add Experience</button>
+
+                <div class="section-label">Education</div>
+                <div id="edu-list"></div>
+                <button class="add-btn" onclick="addEdu()">+ Add Education</button>
+
+                <button class="generate-btn" onclick="showPanel('preview')">Generate CV →</button>
+            </div>
+
+            <!-- PREVIEW PANEL -->
+            <div class="preview-panel" id="preview-panel">
+                <div class="cv-wrap">
+                    <div class="cv-paper" id="cv-output"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ── State ──
+        let experiences = [{ id: 1, role: '', company: '', period: '', bullets: '' }];
+        let educations = [{ id: 1, degree: '', school: '', year: '' }];
+        let expId = 2, eduId = 2;
+
+        async function downloadPdf() {
+            render();
+
+            const name = (val('fullName') || 'resume').replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'resume';
+            const styleText = document.querySelector('style')?.textContent || '';
+            const cvHtml = document.getElementById('cv-output')?.innerHTML || '';
+
+            const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>${styleText}</style>
+  <style>
+    body { background: white !important; }
+    header, .form-panel, .preview-hint { display: none !important; }
+    .preview-panel { background: white !important; padding: 0 !important; display: block !important; }
+    .cv-wrap { max-width: 720px; margin: 0 auto; }
+    .cv-paper { box-shadow: none !important; }
+  </style>
+</head>
+<body>
+  <div class="preview-panel show">
+    <div class="cv-wrap">
+      <div class="cv-paper">${cvHtml}</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+            const btn = document.querySelector('.header-actions .btn.primary');
+            const oldText = btn?.textContent;
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Generating...';
+            }
+
+            try {
+                const resp = await fetch('/api/download/pdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ html, filename: name })
+                });
+
+                if (!resp.ok) {
+                    let msg = `Download failed (${resp.status})`;
+                    try {
+                        const j = await resp.json();
+                        msg = j?.error ? `${j.error}${j.details ? `: ${j.details}` : ''}` : msg;
+                    } catch { }
+                    throw new Error(msg);
+                }
+
+                const blob = await resp.blob();
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${name}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                alert(e?.message || String(e));
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = oldText || '↓ Download PDF';
+                }
+            }
+        }
+
+        // ── Panel switching ──
+        function showPanel(which) {
+            const isMobile = window.innerWidth <= 768;
+            document.getElementById('form-panel').classList.toggle('show', !isMobile || which === 'form');
+            document.getElementById('preview-panel').classList.toggle('show', !isMobile || which === 'preview');
+            document.getElementById('btn-edit').classList.toggle('active', which === 'form');
+            document.getElementById('btn-preview').classList.toggle('active', which === 'preview');
+        }
+
+        // ── Experience ──
+        function addExp() {
+            experiences.push({ id: expId++, role: '', company: '', period: '', bullets: '' });
+            renderExpList();
+        }
+        function removeExp(id) {
+            if (experiences.length === 1) return;
+            experiences = experiences.filter(e => e.id !== id);
+            renderExpList(); render();
+        }
+        function updateExp(id, field, val) {
+            const e = experiences.find(e => e.id === id);
+            if (e) { e[field] = val; render(); }
+        }
+        function renderExpList() {
+            document.getElementById('exp-list').innerHTML = experiences.map(e => `
+    <div class="card">
+      ${experiences.length > 1 ? `<button class="remove-btn" onclick="removeExp(${e.id})">✕</button>` : ''}
+      <div class="grid2">
+        <div class="field">
+          <label>Role</label>
+          <input type="text" value="${esc(e.role)}" placeholder="Software Engineer" oninput="updateExp(${e.id},'role',this.value)"/>
+        </div>
+        <div class="field">
+          <label>Period</label>
+          <input type="text" value="${esc(e.period)}" placeholder="2022 – Present" oninput="updateExp(${e.id},'period',this.value)"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Company</label>
+        <input type="text" value="${esc(e.company)}" placeholder="Acme Corp" oninput="updateExp(${e.id},'company',this.value)"/>
+      </div>
+      <div class="field">
+        <label>Achievements (one per line)</label>
+        <textarea rows="3" placeholder="- Built X that improved Y by Z%" oninput="updateExp(${e.id},'bullets',this.value)">${esc(e.bullets)}</textarea>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        // ── Education ──
+        function addEdu() {
+            educations.push({ id: eduId++, degree: '', school: '', year: '' });
+            renderEduList();
+        }
+        function removeEdu(id) {
+            if (educations.length === 1) return;
+            educations = educations.filter(e => e.id !== id);
+            renderEduList(); render();
+        }
+        function updateEdu(id, field, val) {
+            const e = educations.find(e => e.id === id);
+            if (e) { e[field] = val; render(); }
+        }
+        function renderEduList() {
+            document.getElementById('edu-list').innerHTML = educations.map(e => `
+    <div class="card">
+      ${educations.length > 1 ? `<button class="remove-btn" onclick="removeEdu(${e.id})">✕</button>` : ''}
+      <div class="field">
+        <label>Degree / Qualification</label>
+        <input type="text" value="${esc(e.degree)}" placeholder="B.Sc. Computer Science" oninput="updateEdu(${e.id},'degree',this.value)"/>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Institution</label>
+          <input type="text" value="${esc(e.school)}" placeholder="University of Port Harcourt" oninput="updateEdu(${e.id},'school',this.value)"/>
+        </div>
+        <div class="field">
+          <label>Year</label>
+          <input type="text" value="${esc(e.year)}" placeholder="2026" oninput="updateEdu(${e.id},'year',this.value)"/>
+        </div>
+      </div>
+    </div>
+  `).join('');
+        }
+
+        // ── CV Render ──
+        function val(id) { return document.getElementById(id)?.value.trim() || ''; }
+
+        function render() {
+            const name = val('fullName');
+            const title = val('jobTitle');
+            const email = val('email');
+            const phone = val('phone');
+            const location = val('location');
+            const website = val('website');
+            const summary = val('summary');
+            const skills = val('skills').split(',').map(s => s.trim()).filter(Boolean);
+
+            const contacts = [email, phone, location, website].filter(Boolean);
+            const icons = ['✉', '✆', '⌖', '⬡'];
+
+            let html = `
+    <div class="cv-header">
+      <div class="cv-name">${name || 'Your Name'}</div>
+      ${title ? `<div class="cv-title">${title}</div>` : ''}
+      ${contacts.length ? `
+        <div class="cv-contacts">
+          ${contacts.map((c, i) => `<span>${icons[i] || '·'} ${c}</span>`).join('')}
+        </div>` : ''}
+    </div>`;
+
+            if (summary) {
+                html += `<div class="cv-section">
+      <div class="cv-section-title">Profile</div>
+      <p class="cv-summary">${summary}</p>
+    </div>`;
+            }
+
+            const hasExp = experiences.some(e => e.role || e.company);
+            if (hasExp) {
+                html += `<div class="cv-section"><div class="cv-section-title">Experience</div>`;
+                experiences.forEach(e => {
+                    if (!e.role && !e.company) return;
+                    const bullets = e.bullets.split('\n').map(b => b.replace(/^[-•]\s*/, '').trim()).filter(Boolean);
+                    html += `
+        <div class="cv-exp-item">
+          <div class="cv-exp-header">
+            <span class="cv-exp-role">${e.role || 'Role'}</span>
+            <span class="cv-exp-period">${e.period}</span>
+          </div>
+          ${e.company ? `<div class="cv-exp-company">${e.company}</div>` : ''}
+          ${bullets.length ? `<ul class="cv-exp-bullets">${bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+        </div>`;
+                });
+                html += `</div>`;
+            }
+
+            const hasEdu = educations.some(e => e.degree || e.school);
+            if (hasEdu) {
+                html += `<div class="cv-section"><div class="cv-section-title">Education</div>`;
+                educations.forEach(e => {
+                    if (!e.degree && !e.school) return;
+                    html += `
+        <div class="cv-edu-item">
+          <div>
+            <div class="cv-edu-degree">${e.degree}</div>
+            ${e.school ? `<div class="cv-edu-school">${e.school}</div>` : ''}
+          </div>
+          <span class="cv-edu-year">${e.year}</span>
+        </div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (skills.length) {
+                html += `<div class="cv-section">
+      <div class="cv-section-title">Skills</div>
+      <div class="cv-skills">${skills.map(s => `<span class="cv-skill-tag">${s}</span>`).join('')}</div>
+    </div>`;
+            }
+
+            document.getElementById('cv-output').innerHTML = html;
+        }
+
+        function esc(str) {
+            return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ── Init ──
+        renderExpList();
+        renderEduList();
+        render();
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768) {
+                document.getElementById('form-panel').classList.add('show');
+                document.getElementById('preview-panel').classList.add('show');
+            }
+        });
+    </script>
+</body>
+
+</html>
